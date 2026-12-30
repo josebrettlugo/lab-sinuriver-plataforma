@@ -1,0 +1,80 @@
+======================================================================================================================
+1. AUTENTICACIÓN: ¿quién se conecta y cómo lo demuestra?
+======================================================================================================================
+A01  Administrador con contraseña correcta, sin certificado de cliente          esperado=rechazada obtenido=rechazada APROBADA  · connection requires a valid client certificate
+A02  Administrador con contraseña correcta y certificado de cliente             esperado=aceptada  obtenido=aceptada  APROBADA  · TLSv1.3
+A03  Administrador con certificado y contraseña incorrecta                      esperado=rechazada obtenido=rechazada APROBADA  · password authentication failed for user "adm_jperez"
+A04  Cuenta de la plataforma sin cifrado TLS                                    esperado=rechazada obtenido=rechazada APROBADA  · pg_hba.conf rejects connection for host "127.0.0.1", user "app_plataform
+A05  Cuenta de la plataforma con TLS y contraseña correcta                      esperado=aceptada  obtenido=aceptada  APROBADA  · TLSv1.3
+A06  Usuario operativo con contraseña incorrecta                                esperado=rechazada obtenido=rechazada APROBADA  · password authentication failed for user "ope_bodega_curico"
+A07  Contraseñas guardadas con SCRAM-SHA-256 (nunca en texto plano ni MD5)      esperado=6/6       obtenido=6/6       APROBADA
+
+======================================================================================================================
+2. AUTORIZACIÓN: matriz de permisos por rol (lectura, escritura, ejecución y eliminación)
+======================================================================================================================
+P01  Admin · SELECT sobre productos                                             esperado=permitido obtenido=permitido APROBADA  · resultado: 12
+P02  Admin · SELECT sobre importadores                                          esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table importadores
+P03  Admin · INSERT en productos                                                esperado=permitido obtenido=permitido APROBADA  · 1 fila(s)
+P04  Admin · INSERT en órdenes                                                  esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table ordenes
+P05  Admin · UPDATE en bodegas                                                  esperado=permitido obtenido=permitido APROBADA  · 1 fila(s)
+P06  Admin · UPDATE de precios en órdenes                                       esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table ordenes
+P07  Admin · DELETE de sesiones de un usuario (incidente)                       esperado=permitido obtenido=permitido APROBADA  · 2 fila(s)
+P08  Admin · DELETE en órdenes                                                  esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table ordenes
+P09  Admin · EXECUTE fn_purgar_sesiones()                                       esperado=permitido obtenido=permitido APROBADA  · resultado: 1
+P10  Admin · EXECUTE fn_anular_orden()                                          esperado=denegado  obtenido=denegado  APROBADA  · permission denied for function fn_anular_orden
+P11  Operativo · SELECT de órdenes (solo su bodega, por RLS)                    esperado=permitido obtenido=permitido APROBADA  · resultado: 1197
+P12  Operativo · SELECT del correo de contacto de importadores                  esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table importadores
+P13  Operativo · INSERT de orden en su bodega                                   esperado=permitido obtenido=permitido APROBADA  · 1 fila(s)
+P14  Operativo · INSERT de orden en otra bodega                                 esperado=denegado  obtenido=denegado  APROBADA  · new row violates row-level security policy for table "ordene
+P15  Operativo · UPDATE del estado de un lote de su bodega                      esperado=permitido obtenido=permitido APROBADA  · 1 fila(s)
+P16  Operativo · UPDATE del precio de una orden                                 esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table ordenes
+P17  Operativo · DELETE de lotes                                                esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table lotes
+P18  Operativo · DELETE de órdenes                                              esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table ordenes
+P19  Operativo · EXECUTE anular orden propia con motivo                         esperado=permitido obtenido=permitido APROBADA  · resultado: anulada
+P20  Operativo · EXECUTE anular orden de otra bodega                            esperado=denegado  obtenido=denegado  APROBADA  · la orden 39 pertenece a otra bodega
+P21  Auditor · SELECT de la vista de órdenes para auditoría                     esperado=permitido obtenido=permitido APROBADA  · resultado: 3650
+P22  Auditor · SELECT de datos de contacto de importadores                      esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table importadores
+P23  Auditor · SELECT del registro de auditoría                                 esperado=permitido obtenido=permitido APROBADA  · resultado: 3662
+P24  Auditor · INSERT en auditoría                                              esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table auditoria
+P25  Auditor · EXECUTE fn_resumen_auditoria()                                   esperado=permitido obtenido=permitido APROBADA  · resultado: 2
+P26  Auditor · UPDATE en auditoría                                              esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table auditoria
+P27  Auditor · UPDATE en órdenes                                                esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table ordenes
+P28  Auditor · DELETE en auditoría                                              esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table auditoria
+P29  Auditor · DELETE en órdenes                                                esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table ordenes
+P30  Auditor · EXECUTE fn_anular_orden()                                        esperado=denegado  obtenido=denegado  APROBADA  · permission denied for function fn_anular_orden
+P31  Plataforma · SELECT de usuarios para validar el login                      esperado=permitido obtenido=permitido APROBADA  · resultado: 3
+P32  Plataforma · SELECT del correo de contacto de importadores                 esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table importadores
+P33  Plataforma · INSERT de una sesión                                          esperado=permitido obtenido=permitido APROBADA  · 1 fila(s)
+P34  Plataforma · INSERT en productos                                           esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table productos
+P35  Plataforma · UPDATE del estado de un lote                                  esperado=permitido obtenido=permitido APROBADA  · 1 fila(s)
+P36  Plataforma · UPDATE de precios en órdenes                                  esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table ordenes
+P37  Plataforma · DELETE de sesiones vencidas                                   esperado=permitido obtenido=permitido APROBADA  · 1 fila(s)
+P38  Plataforma · DELETE en órdenes                                             esperado=denegado  obtenido=denegado  APROBADA  · permission denied for table ordenes
+P39  Plataforma · EXECUTE anular orden de la bodega en sesión                   esperado=permitido obtenido=permitido APROBADA  · resultado: anulada
+P40  Plataforma · EXECUTE fn_purgar_sesiones()                                  esperado=denegado  obtenido=denegado  APROBADA  · permission denied for function fn_purgar_sesiones
+
+P41  RLS: el operativo de Curicó ve 1197 de 3650 órdenes y 0 de otras bodegas   esperado=0         obtenido=0         APROBADA
+
+======================================================================================================================
+3. RIESGOS: misma acción con la cuenta heredada (antes) y con la cuenta de mínimos privilegios (después)
+======================================================================================================================
+R1  Inyección SQL (UNION) en la búsqueda de lotes · antes  :  1200 de 1200 importadores expuestos (100 %)
+R1  Inyección SQL (UNION) en la búsqueda de lotes · después:     0 de 1200 importadores expuestos (0 %)
+R1  Misma carga con consulta parametrizada                    :     0 filas devueltas (la carga se trata como texto)
+R2  Alterar el precio de todas las órdenes                     antes: 3650                               después: denegado (InsufficientPrivilege)
+R2  Escalada: abrir la tabla de importadores a todos           antes: ejecutado                          después: denegado (InsufficientPrivilege)
+R3  Borrado masivo de órdenes de exportación                   antes: 3650                               después: denegado (InsufficientPrivilege)
+R3  Eliminación de la tabla de órdenes (sistema detenido)      antes: ejecutado                          después: denegado (InsufficientPrivilege)
+R3  Borrar la auditoría para ocultar el ataque                 antes: denegado (RaiseException)          después: denegado (InsufficientPrivilege)
+
+Tiempo de restauración medido (respaldo completo de la base del laboratorio):
+  Respaldo: 0.1 s · Restauración: 0.2 s · Tamaño: 193 KB
+
+Superficie de privilegios: combinaciones (objeto × SELECT, INSERT, UPDATE, DELETE, TRUNCATE) permitidas
+  app_legado            55 de 55 (100 %)
+  app_plataforma        13 de 55 (24 %)
+  adm_jperez             9 de 55 (16 %)
+  ope_bodega_curico      9 de 55 (16 %)
+  aud_control            2 de 55 (4 %)
+
+RESUMEN: 48 de 48 pruebas de autenticación y autorización APROBADAS
